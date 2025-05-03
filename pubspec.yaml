@@ -1,4 +1,4 @@
-name: flutter_example_app
+name: elite_feed
 description: A simple and elegant Flutter app example.
 publish_to: 'none'
 version: 1.0.0+1
@@ -9,12 +9,44 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+  # Adicionado para formatação de datas e horas
+  intl: ^0.17.0
+
   flutter_local_notifications: ^19.1.0
   image_picker: ^0.8.7+5
+  lucide_icons: ^0.257.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  fluid_bottom_nav_bar: ^1.0.0
+  flutter_native_splash: ^2.2.7
+
+flutter_native_splash:
+  # cor de fundo (em hex, sem o prefixo 0x)
+  color: "#1B263B"
+  # logo centralizada
+  image: assets/logo.png
+  # instala tanto no Android quanto no iOS
+  android: true
+  ios: true
+  # faça a imagem ocupar mais espaço:
+  # para Android, mantém centralizado (pode esticar um pouco)
+  android_gravity: center
+  # para iOS, use scaleAspectFill para preencher mais
+  ios_content_mode: scaleAspectFill
+  # opcional: se quiser mesmo ocupar toda a tela (Android)
+  full_screen: true
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#1B263B"
+  adaptive_icon_foreground: "assets/logo.png"
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/logo.png

@@ -1,10 +1,16 @@
-import 'dart:io';
+// lib/main.dart
+
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'theme/app_theme.dart';
+import 'widgets/app_navigation_bar.dart';
 import 'services/notification_service.dart';
-import 'widgets/article_card.dart';
-import 'widgets/article_form.dart';
 import 'widgets/drawer_item.dart';
+import 'screens/user_page.dart';
+import 'screens/article_feed.dart';
+import 'screens/about_page.dart';
+import 'screens/trade_signals_screen.dart';
+import 'screens/article_form.dart';
+import 'package:image_picker/image_picker.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,160 +18,164 @@ void main() async {
   runApp(const NewsApp());
 }
 
-/// App de Notícias com Notificações
 class NewsApp extends StatelessWidget {
   const NewsApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'NewsNotifier',
-      theme: ThemeData(
-        brightness: Brightness.light,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-        // Botões elevados mais vibrantes
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.purpleAccent,
-            foregroundColor: Colors.white,
-            textStyle: const TextStyle(fontWeight: FontWeight.bold),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            elevation: 4,
-          ),
-        ),
-        // Botões de texto com destaque
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.purpleAccent,
-            textStyle: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-      ),
+      title: 'Trade News',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.darkTheme,
       home: const HomePage(),
     );
   }
 }
 
-/// Página principal com feed e formulário
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
 
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  int _selectedIndex = 0;
+  int _selected = 0;
+  final List<Map<String, dynamic>> _arts = [];
+
+  // Form parameters
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _subtitleController = TextEditingController();
-  final ImagePicker _picker = ImagePicker();
-  XFile? _pickedImage;
-
-  // Lista de artigos
-  List<Map<String, dynamic>> _articles = [];
-
-  Future<void> _pickImage() async {
-    final XFile? image = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 75,
-    );
-    if (image != null) {
-      setState(() => _pickedImage = image);
-    }
-  }
-
-  void _onItemTapped(int idx) {
-    setState(() => _selectedIndex = idx);
-  }
+  final _tCtrl = TextEditingController();
+  final _sCtrl = TextEditingController();
+  final _picker = ImagePicker();
+  List<XFile>? _imgs;
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _subtitleController.dispose();
+    _tCtrl.dispose();
+    _sCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final images = await _picker.pickMultiImage(imageQuality: 75);
+    if (images != null && images.isNotEmpty) {
+      setState(() => _imgs = images);
+    }
+  }
+
+  void _publish(String t, String s, List<String>? paths) {
+    setState(() {
+      _arts.insert(0, {
+        'title': t,
+        'subtitle': s,
+        'imagePaths': paths ?? [],
+        'likes': 0,
+        'comments': <String>[],
+      });
+      NotificationService.show(_arts.length - 1, t, s);
+      // reset form
+      _tCtrl.clear();
+      _sCtrl.clear();
+      _imgs = null;
+      _selected = 0; // back to feed
+    });
+  }
+
+  void _onNavChange(int index) {
+    setState(() {
+      _selected = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = Theme.of(context).colorScheme;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
-        title: const Text('NewsNotifier'),
-        backgroundColor: scheme.primary,
+        title: const Text('Trade News'),
+        backgroundColor: c.surface,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const UserPage()),
+            ),
+          )
+        ],
       ),
       drawer: Drawer(
-        backgroundColor: scheme.primaryContainer,
+        backgroundColor: c.surface,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(color: scheme.primary),
-              child: const Text('Menu', style: TextStyle(color: Colors.white, fontSize: 24)),
+              decoration: BoxDecoration(color: c.primary),
+              child: const Text(
+                'Menu',
+                style: TextStyle(color: Colors.black, fontSize: 24),
+              ),
             ),
             DrawerItem(
               icon: Icons.rss_feed,
               label: 'Feed',
-              selected: _selectedIndex == 0,
-              onTap: () => _onItemTapped(0),
+              selected: _selected == 0,
+              onTap: () => _onNavChange(0),
             ),
             DrawerItem(
-              icon: Icons.publish,
+              icon: Icons.trending_up,
+              label: 'Sinais',
+              selected: _selected == 1,
+              onTap: () => _onNavChange(1),
+            ),
+            DrawerItem(
+              icon: Icons.summarize,
+              label: 'Resumo',
+              selected: _selected == 2,
+              onTap: () => _onNavChange(2),
+            ),
+            DrawerItem(
+              icon: Icons.create,
               label: 'Publicar',
-              selected: _selectedIndex == 1,
-              onTap: () => _onItemTapped(1),
+              selected: _selected == 3,
+              onTap: () => _onNavChange(3),
             ),
           ],
         ),
       ),
-      body: _buildBody(),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onItemTapped,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.rss_feed), label: 'Feed'),
-          NavigationDestination(icon: Icon(Icons.publish), label: 'Publicar'),
-        ],
+      body: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset + 16),
+        child: _buildBody(),
+      ),
+      bottomNavigationBar: AppNavigationBar(
+        selectedIndex: _selected,
+        onChange: _onNavChange,
       ),
     );
   }
 
   Widget _buildBody() {
-    switch (_selectedIndex) {
+    switch (_selected) {
       case 1:
+        return const TradeSignalsScreen();
+      case 2:
+        return const AboutPage();
+      case 3:
         return ArticleForm(
           formKey: _formKey,
-          titleController: _titleController,
-          subtitleController: _subtitleController,
-          pickedImage: _pickedImage,
-          onPickImage: _pickImage,
-          onPublish: (t, s, img) {
-            setState(() {
-              _articles.insert(0, {'title': t, 'subtitle': s, 'imagePath': img});
-              NotificationService.show(_articles.length - 1, t, s);
-              _titleController.clear();
-              _subtitleController.clear();
-              _pickedImage = null;
-              _selectedIndex = 0;
-            });
-          },
+          titleController: _tCtrl,
+          subtitleController: _sCtrl,
+          pickedImages: _imgs,
+          onPickImages: _pick,
+          onPublish: _publish,
         );
       default:
-        return ListView.builder(
-          itemCount: _articles.length,
-          itemBuilder: (context, index) {
-            final art = _articles[index];
-            return ArticleCard(
-              title: art['title'],
-              subtitle: art['subtitle'],
-              imagePath: art['imagePath'],
-              id: index,
-            );
-          },
-        );
+        return ArticleFeed(articles: _arts);
     }
   }
 }

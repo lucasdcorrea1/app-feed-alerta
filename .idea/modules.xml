@@ -2,8 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/flutter_example_app.iml" filepath="$PROJECT_DIR$/flutter_example_app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/android/flutter_example_app_android.iml" filepath="$PROJECT_DIR$/android/flutter_example_app_android.iml" />
+      <module fileurl="file://$PROJECT_DIR$/EliteFeed.iml" filepath="$PROJECT_DIR$/EliteFeed.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/EliteFeed_android.iml" filepath="$PROJECT_DIR$/android/EliteFeed_android.iml" />
     </modules>
   </component>
 </project>

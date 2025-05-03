@@ -1,4 +1,4 @@
-package com.example.flutter_example_app
+package com.example.EliteFeed
 
 import io.flutter.embedding.android.FlutterActivity
 

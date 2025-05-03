@@ -1,70 +1,63 @@
-import 'dart:io';
+// lib/widgets/article_card.dart
 import 'package:flutter/material.dart';
-import '../services/notification_service.dart';
+import 'dart:io';
 
 class ArticleCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String? imagePath;
-  final int id;
+  final Map<String, dynamic> article;
+  final VoidCallback onTap;
 
-  const ArticleCard({
-    required this.title,
-    required this.subtitle,
-    this.imagePath,
-    required this.id,
-    Key? key,
-  }) : super(key: key);
+  const ArticleCard({required this.article, required this.onTap, Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 4,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (imagePath != null)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              child: Image.file(File(imagePath!), height: 180, width: double.infinity, fit: BoxFit.cover),
-            )
-          else
-            Container(
-              height: 180,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                color: scheme.surfaceVariant,
+    final scheme = Theme.of(context).colorScheme;
+    final imgs = (article['imagePaths'] as List<String>?) ?? [];
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (imgs.isNotEmpty) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.file(File(imgs.first), width: double.infinity, height: 180, fit: BoxFit.cover),
               ),
-              child: Center(child: Icon(Icons.article, size: 72, color: scheme.onSurfaceVariant)),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleLarge?.copyWith(color: scheme.onSurface)),
-                const SizedBox(height: 8),
-                Text(subtitle, style: theme.textTheme.bodyMedium),
-              ],
-            ),
-          ),
-          ButtonBar(
-            alignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                onPressed: () => NotificationService.show(id, title, subtitle),
-                child: const Text('Notificar'),
-              ),
+              const SizedBox(height: 12),
             ],
-          ),
-        ],
+            Row(children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundImage: imgs.isNotEmpty ? FileImage(File(imgs.first)) : null,
+                backgroundColor: scheme.surface,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(article['author'] ?? '', style: TextStyle(fontWeight: FontWeight.bold, color: scheme.primary))),
+            ]),
+            const SizedBox(height: 12),
+            Text(article['title'] ?? '', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: scheme.onSurface)),
+            const SizedBox(height: 6),
+            Text(article['subtitle'] ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurface.withOpacity(0.8))),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Row(children: [
+                Icon(Icons.favorite, color: scheme.primary, size: 20),
+                const SizedBox(width: 4),
+                Text('${article['likes'] ?? 0}', style: TextStyle(color: scheme.onSurface)),
+              ]),
+              Text(
+                (article['date'] as DateTime).toLocal().toString().split(' ')[0],
+                style: TextStyle(color: scheme.secondary, fontSize: 12),
+              ),
+            ]),
+          ]),
+        ),
       ),
     );
   }
 }
+
