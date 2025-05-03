@@ -1,11 +1,8 @@
-image: cirrusci/flutter:stable
+image: cirrusci/flutter:dev
 
 stages:
   - build
   - deploy
-
-variables:
-  # Se precisar de variáveis extras, defina aqui
 
 build_web:
   stage: build
