@@ -1,30 +1,16 @@
+image: cirrusci/flutter:stable
+
 stages:
   - build
   - deploy
 
 variables:
-  FLUTTER_CHANNEL: "stable"
-  FLUTTER_VERSION: "3.13.0"    # ajuste pra versão que quiser
-  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
-
-before_script:
-  # Baixa e configura o Flutter SDK
-  - |
-    if [ ! -d flutter/bin ]; then
-      wget https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_$FLUTTER_VERSION-stable.tar.xz -O flutter.tar.xz
-      tar xf flutter.tar.xz
-    fi
-  - export PATH="$CI_PROJECT_DIR/flutter/bin:$CI_PROJECT_DIR/flutter/bin/cache/dart-sdk/bin:$PATH"
-  - flutter config --no-analytics
-  - flutter channel $FLUTTER_CHANNEL
-  - flutter upgrade --force
-  - flutter doctor -v
+  # Se precisar de variáveis extras, defina aqui
 
 build_web:
-  image: docker:stable # só pra ter docker, mas o Flutter já está no PATH pelo before_script
   stage: build
   script:
-    - flutter pub get --offline
+    - flutter pub get
     - flutter build web --release
   artifacts:
     paths:
@@ -35,17 +21,15 @@ build_web:
     - master
 
 deploy:
-  image: alpine:latest
   stage: deploy
+  image: alpine:latest
   before_script:
     - apk add --no-cache openssh-client rsync
-    # configura SSH
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts
   script:
-    # Sincroniza build/web com o diretório no servidor
     - rsync -avz --delete build/web/ "$SERVER_USER@$SERVER_IP:$DEPLOY_PATH/"
   only:
     - main
